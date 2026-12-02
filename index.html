@@ -6690,9 +6690,14 @@ function updateLiveTicker() {
         
         if (shiftBase === 'MALAM' && hr < 12) tglTarget.setDate(tglTarget.getDate() - 1);
         var tglIdx = tglTarget.getDate();
+        var bulanTarget = tglTarget.getMonth() + 1;
+        var tahunTarget = tglTarget.getFullYear();
 
-        // LOGIKA BARU: Ticker menggunakan isMatchShift yang sudah pintar!
+        // LOGIKA BARU: Filter ketat Bulan & Tahun agar akurat saat tanggal 1 & pergantian tahun
         for (var j = 0; j < jadwal.length; j++) {
+          if (parseInt(jadwal[j].Bulan, 10) !== bulanTarget || parseInt(jadwal[j].Tahun, 10) !== tahunTarget) {
+              continue;
+          }
           if ((jadwal[j].Wilayah || "").toUpperCase().trim() === wil) {
               var shiftJadwal = (jadwal[j]['D' + tglIdx] || "").toString().toUpperCase().trim();
               if (typeof isMatchShift === 'function' && isMatchShift(shiftJadwal, shiftBase, wil)) {
