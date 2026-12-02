@@ -5058,16 +5058,19 @@ function renderLaporanBujpSummary() {
         let rows = []; 
 
         list.forEach(j => {
-            let row = `<tr><td class="sticky-col fw-bold small">${j.NIK}</td><td class="sticky-col-2 small">${j.Nama}</td>`;
+            const safeNik = escapeHtmlSafe(j.NIK);
+            const safeNama = escapeHtmlSafe(j.Nama);
+            let row = `<tr><td class="sticky-col fw-bold small">${safeNik}</td><td class="sticky-col-2 small">${safeNama}</td>`;
             for(let i=1; i<=ds; i++) {
                 const s = j['D'+i] || 'OFF';
+                const safeShift = escapeHtmlSafe(s);
                 let badgeClass = s === 'PAGI' ? 'bg-success' : (s === 'SIANG' ? 'bg-warning text-dark' : (s === 'MALAM' ? 'bg-info text-white' : 'bg-light text-muted'));
-                row += `<td class="text-center p-1"><span class="badge ${badgeClass} badge-shift" style="width:100%">${s}</span></td>`;
+                row += `<td class="text-center p-1"><span class="badge ${badgeClass} badge-shift" style="width:100%">${safeShift}</span></td>`;
             }
             
-            let actionBtns = `<button class="btn btn-sm btn-info text-white rounded-3 me-1" onclick="openEditJadwal('${j.NIK}', ${m}, ${y})"><i class="fas fa-edit"></i></button>`;
+            let actionBtns = `<button class="btn btn-sm btn-info text-white rounded-3 me-1" data-nik="${safeNik}" onclick="openEditJadwal(this.getAttribute('data-nik'), ${m}, ${y})"><i class="fas fa-edit"></i></button>`;
             if (currentUser && currentUser.role === 'Superadmin') {
-                actionBtns += `<button class="btn btn-sm btn-danger rounded-3" onclick="deleteJadwalEntry('${j.NIK}', ${m}, ${y})"><i class="fas fa-trash"></i></button>`;
+                actionBtns += `<button class="btn btn-sm btn-danger rounded-3" data-nik="${safeNik}" onclick="deleteJadwalEntry(this.getAttribute('data-nik'), ${m}, ${y})"><i class="fas fa-trash"></i></button>`;
             }
             
             row += `<td class="sticky-col-action text-center p-1">${actionBtns}</td></tr>`;
@@ -5106,7 +5109,7 @@ function renderLaporanBujpSummary() {
         list.classList.remove('d-none');
         matches.slice(0, 10).forEach(p => {
             let div = document.createElement("DIV");
-            div.innerHTML = `<strong>${p.NIK}</strong> - ${p.Nama}`;
+            div.innerHTML = `<strong>${escapeHtmlSafe(p.NIK)}</strong> - ${escapeHtmlSafe(p.Nama)}`;
             div.onclick = () => {
                 input.value = p.Nama;
                 document.getElementById(targetId).value = p.NIK;
@@ -7315,7 +7318,7 @@ function handleAutocompleteRoster(input, targetPasswordId) {
   matches.slice(0, 8).forEach(p => {
     const itemDiv = document.createElement("DIV");
     // NIK TIDAK DITAMPILKAN DI DROPDOWN SUPAYA TIDAK DISALAHGUNAKAN BUJP LAIN
-    itemDiv.innerHTML = `<strong>${p.Nama}</strong> <small class="text-muted">• ${p.Wilayah}</small>`;
+    itemDiv.innerHTML = `<strong>${escapeHtmlSafe(p.Nama)}</strong> <small class="text-muted">• ${escapeHtmlSafe(p.Wilayah)}</small>`;
     itemDiv.onclick = () => {
       input.value = p.Nama;
       
@@ -7697,7 +7700,7 @@ function displayRosterDetails(data) {
       // Naikkan kapasitas tampil hingga 25 nama agar tidak terpotong
       matches.slice(0, 25).forEach(p => {
         const itemDiv = document.createElement("DIV");
-        itemDiv.innerHTML = `<strong>${p.Nama}</strong> <small class="text-muted">• ${p.Wilayah}</small>`;
+        itemDiv.innerHTML = `<strong>${escapeHtmlSafe(p.Nama)}</strong> <small class="text-muted">• ${escapeHtmlSafe(p.Wilayah)}</small>`;
         itemDiv.onclick = () => {
           input.value = p.Nama;
           list.classList.add('d-none');
