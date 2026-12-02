@@ -24,53 +24,93 @@
   <script>
     const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzkA8lNxDkYHi-4WtrK8h3BgGKjwmuLVxbhQBr8MwKSb4-1nWnSXr9dNgrJuLQxvkjP/exec?token=absensi426bujp";
 
-    if (typeof google === 'undefined' || !google.script) {
+  if (typeof google === 'undefined' || !google.script) {
       window.google = {
         script: {
           run: (function() {
+            const SAFE_READ_ACTIONS = new Set([
+              'getDashboardData', 'getRosterPersonil', 'getActualAbsenPersonil',
+              'getDetailLaporanPos', 'getDriveImageBase64', 'getUsersList'
+            ]);
+
+            function getGateTokenFromUrl() {
+              try {
+                return new URL(GAS_WEBAPP_URL).searchParams.get('token') || "";
+              } catch (e) {
+                return "";
+              }
+            }
+
+            async function executeFetchWithResilience(action, args) {
+              const isRead = SAFE_READ_ACTIONS.has(action);
+              const maxAttempts = isRead ? 3 : 1; // Auto-retry hanya untuk operasi baca (cegah duplikat absen)
+              const timeoutMs = (action === 'submitLaporanHarian') ? 35000 : 20000;
+              let lastErr = null;
+
+              for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+                const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+
+                try {
+                  const res = await fetch(GAS_WEBAPP_URL, {
+                    method: 'POST',
+                    mode: 'cors',
+                    redirect: 'follow',
+                    signal: controller ? controller.signal : undefined,
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                      token: getGateTokenFromUrl(),
+                      action: action,
+                      payload: args
+                    })
+                  });
+
+                  if (timer) clearTimeout(timer);
+                  if (!res.ok) {
+                    throw new Error('Server sibuk (HTTP ' + res.status + ').');
+                  }
+
+                  const rawText = await res.text();
+                  const trimmed = (rawText || "").trim();
+                  if (!trimmed || trimmed.charAt(0) === '<') {
+                    throw new Error('Server sedang padat saat pergantian shift. Silakan coba beberapa detik lagi.');
+                  }
+
+                  return JSON.parse(trimmed);
+                } catch (err) {
+                  if (timer) clearTimeout(timer);
+                  lastErr = (err && err.name === 'AbortError')
+                    ? new Error('Waktu tunggu koneksi habis. Periksa sinyal internet Anda lalu coba kembali.')
+                    : err;
+
+                  if (attempt < maxAttempts) {
+                    await new Promise(r => setTimeout(r, 1200 * attempt));
+                  }
+                }
+              }
+              throw lastErr;
+            }
+
             function createRunner(successCb, failureCb) {
               return new Proxy({}, {
                 get(target, prop) {
                   if (prop === 'withSuccessHandler') {
-                    return function(fn) {
-                      return createRunner(fn, failureCb);
-                    };
+                    return function(fn) { return createRunner(fn, failureCb); };
                   }
                   if (prop === 'withFailureHandler') {
-                    return function(fn) {
-                      return createRunner(successCb, fn);
-                    };
+                    return function(fn) { return createRunner(successCb, fn); };
                   }
                   if (prop === 'withUserObject') {
-                    return function() {
-                      return createRunner(successCb, failureCb);
-                    };
+                    return function() { return createRunner(successCb, failureCb); };
                   }
 
-                  // Properti selain handler dianggap sebagai nama fungsi backend GAS
                   return function(...args) {
-                    fetch(GAS_WEBAPP_URL, {
-                      method: 'POST',
-                      mode: 'cors',
-                      redirect: 'follow',
-                      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                      body: JSON.stringify({ 
-                        token: "absensi426bujp", 
-                        action: prop, 
-                        payload: args 
-                      })
-                    })
-                    .then(res => {
-                      if (!res.ok) throw new Error('Network response was not ok, status: ' + res.status);
-                      return res.json();
-                    })
-                    .then(data => {
-                      if (successCb) successCb(data);
-                    })
-                    .catch(err => {
-                      console.error("Fetch API Error [" + prop + "]:", err);
-                      if (failureCb) failureCb(err);
-                    });
+                    executeFetchWithResilience(prop, args)
+                      .then(data => { if (successCb) successCb(data); })
+                      .catch(err => {
+                        console.error("Fetch API Error [" + prop + "]:", err);
+                        if (failureCb) failureCb(err);
+                      });
                   };
                 }
               });
@@ -2991,7 +3031,7 @@ function getKTPDigital() {
         },
         "OFFICE": {
           start: 6.5,     // Jam 06:30 | Pintu absen MASUK dibuka
-          end: 8.5,       // Jam 09:30 | Batas akhir absen MASUK
+          end: 9.5,       // Jam 09:30 | Batas akhir absen MASUK (Sinkron dengan Code.gs)
           p_start: 16.5,  // Jam 16:30 | Pintu absen PULANG dibuka
           p_end: 20,      // Jam 20:00 | Batas akhir absen PULANG
           min: 9,         // Durasi wajib kerja (07:30 - 16:30)
@@ -3023,7 +3063,7 @@ function getKTPDigital() {
           start: 5,       // Jam 05:00 | Pintu absen MASUK dibuka
           end: 7,         // Jam 07:00 | Batas akhir absen MASUK
           p_start: 18,    // Jam 18:00 | Pintu absen PULANG dibuka
-          p_end: 22,      // Jam 22:00 | Batas akhir absen PULANG
+          p_end: 21,      // Jam 21:00 | Batas akhir absen PULANG (Sinkron dengan Code.gs)
           min: 12,        // Durasi wajib kerja (06:00 - 18:00)
           label: "PAGI"
         },
@@ -3105,7 +3145,7 @@ function getKTPDigital() {
       "TONGA": {
         "PAGI": {
           start: 6,       // Jam 06:00 | Pintu absen MASUK dibuka
-          end: 8,        // Jam 8:00 | Batas akhir absen MASUK
+          end: 8,         // Jam 08:00 | Batas akhir absen MASUK
           p_start: 19,    // Jam 19:00 | Pintu absen PULANG dibuka
           p_end: 22,      // Jam 22:00 | Batas akhir absen PULANG
           min: 12,        // Durasi wajib kerja (07:00 - 19:00)
@@ -3113,7 +3153,7 @@ function getKTPDigital() {
         },
         "MALAM": {
           start: 18,      // Jam 18:00 | Pintu absen MASUK dibuka
-          end: 22,        // Jam 20:00 | Batas akhir absen MASUK
+          end: 21,        // Jam 21:00 | Batas akhir absen MASUK (Sinkron dengan Code.gs)
           p_start: 7,     // Jam 07:00 | Pintu absen PULANG dibuka (Besok Pagi)
           p_end: 10,      // Jam 10:00 | Batas akhir absen PULANG
           min: 12,        // Durasi wajib kerja (19:00 - 07:00)
@@ -5670,7 +5710,11 @@ function searchPersonilLaporan(nik) {
     new bootstrap.Modal(document.getElementById('modalAbsenForm')).show();
 }
 
+    window._isSubmittingAbsen = false;
+
     function saveAbsenFinal() {
+    if (window._isSubmittingAbsen) return;
+
     const loc = document.getElementById('fLokasi').value.trim();
     const cat = document.getElementById('fCatatan').value.trim();
     
@@ -5684,7 +5728,7 @@ function searchPersonilLaporan(nik) {
         let conf = getActualConfig(curAbsen.Wilayah, curAbsen.Shift);
         
         if (!conf) {
-            return Swal.fire("Akses Ditolak", `Konfigurasi absen untuk shift ${shiftKey} tidak ditemukan.`, "error");
+            return Swal.fire("Akses Ditolak", `Konfigurasi absen untuk shift ${curAbsen.Shift} tidak ditemukan.`, "error");
         }
 
         const minJamKerja = conf.min !== undefined ? conf.min : 4; 
@@ -5762,7 +5806,16 @@ function searchPersonilLaporan(nik) {
         }
     }
 
-    // --- PROSES PENGIRIMAN DATA ---
+    // --- PROSES PENGIRIMAN DATA (ANTI DOUBLE-SUBMIT & INSTAN TANPA BLOCKING ARSIP) ---
+    window._isSubmittingAbsen = true;
+    const btnSubmitEl = document.getElementById('btnSubmitAbsen');
+    if (btnSubmitEl) btnSubmitEl.disabled = true;
+
+    const releaseSubmitLock = function() {
+        window._isSubmittingAbsen = false;
+        if (btnSubmitEl) btnSubmitEl.disabled = false;
+    };
+
     startLoading("MENGIRIM LAPORAN...");
     const p = { 
         nik: curAbsen.NIK, 
@@ -5773,124 +5826,53 @@ function searchPersonilLaporan(nik) {
         lokasiManual: loc, 
         catatanTugas: cat, 
         attendanceCount: curAbsen.attendanceCount,
-        // REKAM IDENTITAS PERANGKAT (DENGAN KTP DIGITAL)
         deviceInfo: getKTPDigital() + " | " + navigator.userAgent.substring(0, 100)
     };
     
     google.script.run
         .withSuccessHandler(function(res) {
+            releaseSubmitLock();
+            endLoading();
             if (res && res.success) {
                 var jamFormat = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
                 var safeNamaPersonil = escapeHtmlSafe(curAbsen.Nama || "Personil");
                 var safeShiftPersonil = escapeHtmlSafe(curAbsen.Shift || "-");
                 var safeWilayahPersonil = escapeHtmlSafe(curAbsen.Wilayah || "-");
                 var isPulangAction = (curAbsen.attendanceCount === 1);
+                var badgeAksiClass = isPulangAction ? 'bg-warning text-dark' : 'bg-success';
+                var badgeAksiLabel = isPulangAction ? 'ABSEN PULANG' : 'ABSEN MASUK';
 
-                var tampilkanPopupAbsen = function(actualLogs) {
-                    endLoading();
-                    actualLogs = actualLogs || {};
-                    var nowEval = new Date();
-                    var dNow = nowEval.getDate();
-                    var mNow = nowEval.getMonth() + 1;
-                    var yNow = nowEval.getFullYear();
-                    var targetNikStr = (curAbsen.NIK || "").toString().trim();
+                var metaReceipt =
+                    '<div class="d-flex justify-content-between small mb-1">' +
+                        '<span class="text-muted">Personil:</span>' +
+                        '<strong class="text-dark">' + safeNamaPersonil + '</strong>' +
+                    '</div>' +
+                    '<div class="d-flex justify-content-between small mb-1">' +
+                        '<span class="text-muted">Aksi Absen:</span>' +
+                        '<span class="badge ' + badgeAksiClass + '">' + badgeAksiLabel + '</span>' +
+                    '</div>' +
+                    '<div class="d-flex justify-content-between small mb-1">' +
+                        '<span class="text-muted">Shift / Wilayah:</span>' +
+                        '<strong class="text-dark">' + safeShiftPersonil + ' &bull; ' + safeWilayahPersonil + '</strong>' +
+                    '</div>' +
+                    '<div class="d-flex justify-content-between small pt-1 border-top">' +
+                        '<span class="text-muted">Waktu Validasi:</span>' +
+                        '<strong class="text-success">' + jamFormat + ' WIB</strong>' +
+                    '</div>' +
+                    '<div class="p-2 rounded-2 bg-light border text-start small mt-2" style="font-size: 0.78rem;">' +
+                        '<i class="fas fa-shield-alt text-primary me-1"></i> ' +
+                        '<strong>Pesan Komando:</strong> Tetap jaga <b>kedisiplinan dan konsistensi</b> dalam setiap pelaksanaan tugas. Rekap bulanan lengkap dapat dilihat pada menu <b>Roster Bulanan</b>.' +
+                    '</div>';
 
-                    var jadwalPersonil = (masterData.jadwal || []).find(function(j) {
-                        return (j.NIK || "").toString().trim() === targetNikStr &&
-                               parseInt(j.Bulan, 10) === mNow &&
-                               parseInt(j.Tahun, 10) === yNow;
-                    });
-
-                    var targetDinasSdHariIni = 0;
-                    var totalHadirSdHariIni = 0;
-
-                    if (jadwalPersonil) {
-                        for (var d = 1; d <= dNow; d++) {
-                            var sPlan = (jadwalPersonil['D' + d] || "OFF").toString().trim().toUpperCase();
-                            if (sPlan !== "OFF" && sPlan !== "") {
-                                targetDinasSdHariIni++;
-                                var logHari = actualLogs['D' + d];
-                                if ((logHari && logHari.adaAbsen) || d === dNow) {
-                                    totalHadirSdHariIni++;
-                                }
-                            }
-                        }
-                    }
-
-                    // Menggunakan Math.max tanpa operator minus agar tidak berubah menjadi bullet saat disalin
-                    var selisihAbsen = targetDinasSdHariIni;
-                    selisihAbsen -= totalHadirSdHariIni;
-                    var jumlahTidakAbsen = Math.max(0, selisihAbsen);
-
-                    var pctKehadiran = targetDinasSdHariIni > 0
-                        ? Math.min(100, Math.round((totalHadirSdHariIni / targetDinasSdHariIni) * 100))
-                        : 100;
-
-                    var statusEvalHtml = "";
-                    if (jumlahTidakAbsen === 0) {
-                        statusEvalHtml = '<div class="alert alert-success py-2 px-3 small text-start border-0 shadow-sm mt-2 mb-2" style="border-radius: 10px;">' +
-                            '<i class="fas fa-award text-success me-1"></i> ' +
-                            '<strong>Rekap Kehadiran (s/d Tgl ' + dNow + '): 100% Sesuai Jadwal!</strong><br>' +
-                            '<span class="text-secondary">Seluruh kewajiban dinas Anda (' + totalHadirSdHariIni + ' dari ' + targetDinasSdHariIni + ' hari dinas) tercatat lengkap tanpa bolos/tidak absen.</span>' +
-                            '</div>';
-                    } else {
-                        statusEvalHtml = '<div class="alert alert-warning py-2 px-3 small text-start border-0 shadow-sm mt-2 mb-2" style="border-radius: 10px;">' +
-                            '<i class="fas fa-exclamation-triangle text-warning me-1"></i> ' +
-                            '<strong>Rekap Kehadiran (s/d Tgl ' + dNow + '): ' + pctKehadiran + '% (' + totalHadirSdHariIni + '/' + targetDinasSdHariIni + ' Dinas)</strong><br>' +
-                            '<span class="text-dark">Terdapat <b class="text-danger">' + jumlahTidakAbsen + ' hari dinas</b> yang tercatat <b>tidak absen masuk</b> pada periode bulan ini.</span>' +
-                            '</div>';
-                    }
-
-                    var badgeAksiClass = isPulangAction ? 'bg-warning text-dark' : 'bg-success';
-                    var badgeAksiLabel = isPulangAction ? 'ABSEN PULANG' : 'ABSEN MASUK';
-
-                    var metaReceipt =
-                        '<div class="d-flex justify-content-between small mb-1">' +
-                            '<span class="text-muted">Personil:</span>' +
-                            '<strong class="text-dark">' + safeNamaPersonil + '</strong>' +
-                        '</div>' +
-                        '<div class="d-flex justify-content-between small mb-1">' +
-                            '<span class="text-muted">Aksi Absen:</span>' +
-                            '<span class="badge ' + badgeAksiClass + '">' + badgeAksiLabel + '</span>' +
-                        '</div>' +
-                        '<div class="d-flex justify-content-between small mb-1">' +
-                            '<span class="text-muted">Shift / Wilayah:</span>' +
-                            '<strong class="text-dark">' + safeShiftPersonil + ' &bull; ' + safeWilayahPersonil + '</strong>' +
-                        '</div>' +
-                        '<div class="d-flex justify-content-between small pt-1 border-top">' +
-                            '<span class="text-muted">Waktu Validasi:</span>' +
-                            '<strong class="text-success">' + jamFormat + ' WIB</strong>' +
-                        '</div>' +
-                        statusEvalHtml +
-                        '<div class="p-2 rounded-2 bg-light border text-start small mt-1" style="font-size: 0.78rem;">' +
-                            '<i class="fas fa-shield-alt text-primary me-1"></i> ' +
-                            '<strong>Pesan Komando:</strong> Tetap jaga <b>kedisiplinan dan konsistensi</b> dalam setiap pelaksanaan tugas demi menjaga keamanan dan kelancaran operasional perusahaan.' +
-                        '</div>';
-
-                    if (typeof playBirdieCelebration === 'function') {
-                        playBirdieCelebration();
-                    }
-
-                    triggerSuccessFeedback(
-                        "🎉 ABSENSI BERHASIL!",
-                        'Terima kasih, <b class="text-dark">' + safeNamaPersonil + '</b>! Kehadiran Anda telah tercatat di sistem.',
-                        metaReceipt
-                    );
-                };
-
-                var nowParam = new Date();
-                if (typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run.getActualAbsenPersonil === 'function') {
-                    google.script.run
-                        .withSuccessHandler(function(rAct) {
-                            tampilkanPopupAbsen((rAct && rAct.success) ? rAct.actualLogs : {});
-                        })
-                        .withFailureHandler(function() {
-                            tampilkanPopupAbsen({});
-                        })
-                        .getActualAbsenPersonil(curAbsen.NIK, nowParam.getMonth() + 1, nowParam.getFullYear(), curAbsen.Nama, currentUser ? currentUser.sessionToken : "");
-                } else {
-                    tampilkanPopupAbsen({});
+                if (typeof playBirdieCelebration === 'function') {
+                    playBirdieCelebration();
                 }
+
+                triggerSuccessFeedback(
+                    "🎉 ABSENSI BERHASIL!",
+                    'Terima kasih, <b class="text-dark">' + safeNamaPersonil + '</b>! Kehadiran Anda telah tercatat di sistem.',
+                    metaReceipt
+                );
                 
                 if (curAbsen.attendanceCount === 1) {
                     document.getElementById('btnPulang').classList.add('d-none');
@@ -5911,15 +5893,16 @@ function searchPersonilLaporan(nik) {
                 
                 setTimeout(function() { 
                     if (typeof fetchData === "function") fetchData(true);
-                }, 1500);
+                }, 2500);
             } else {
-                endLoading();
-                Swal.fire("Gagal", res.message, "error");
+                Swal.fire("Gagal", (res && res.message) ? res.message : "Absensi ditolak server.", "error");
             }
         })
         .withFailureHandler(function(err) {
+            releaseSubmitLock();
             endLoading();
-            Swal.fire("Gagal", "Koneksi bermasalah.", "error");
+            var errMsg = (err && err.message) ? err.message : "Koneksi bermasalah. Silakan coba kembali dalam beberapa detik.";
+            Swal.fire("Gagal Terhubung", errMsg, "error");
         })
         .submitAbsensi(p);
 }
@@ -6299,7 +6282,7 @@ function saveLaporanHarianFinal() {
                     Swal.fire("Gagal", res.message, "error");
                 }
             })
-            .savePersonilSingleEntry(p);
+            .savePersonilSingleEntry(p, currentUser ? currentUser.sessionToken : "");
     }
 
     function submitTukarShift() {
@@ -7762,28 +7745,31 @@ function displayRosterDetails(data) {
   openLaporanForm();
 }
 
-    // Mesin Penghitung Ranking Kedisiplinan & Audit Presensi Berjalan
+  // Mesin Penghitung Ranking Kedisiplinan (Mode Ringan Lokal: Bebas Beban Scan Arsip saat Jam Sibuk)
     function updateModernStreakGamification(nik, wilayah) {
       const now = new Date();
-      const dNow = now.getDate();
       const mNow = now.getMonth() + 1;
-      const yNow = now.getFullYear();
       const targetNik = (nik || "").toString().trim();
+      const tBulanStr = String(mNow).padStart(2, '0');
+      const localLogs = {};
 
-      // Panggil backend getActualAbsenPersonil agar data sinkron dengan Arsip_Absensi
-      const targetNamaVerif = (curAbsen && curAbsen.Nama) ? curAbsen.Nama : "";
-      if (typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run.getActualAbsenPersonil === 'function') {
-        google.script.run
-          .withSuccessHandler(res => {
-            renderStreakWithActualData(targetNik, wilayah, res.success ? res.actualLogs : {});
-          })
-          .withFailureHandler(() => {
-            renderStreakWithActualData(targetNik, wilayah, {});
-          })
-          .getActualAbsenPersonil(targetNik, mNow, yNow, targetNamaVerif, currentUser ? currentUser.sessionToken : "");
-      } else {
-        renderStreakWithActualData(targetNik, wilayah, {});
-      }
+      (masterData.absensiHarian || []).forEach(a => {
+        if ((a.NIK || "").toString().trim() === targetNik) {
+          const tglStr = (a.Tanggal || a.TANGGAL || "").toString();
+          if (tglStr.includes(`-${tBulanStr}-`)) {
+            const dNum = parseInt(tglStr.substring(8, 10), 10);
+            if (!isNaN(dNum)) {
+              localLogs['D' + dNum] = {
+                adaAbsen: true,
+                jamMasuk: (a.WAKTU_INPUT || "").toString().substring(11, 16) || "OK",
+                jamPulang: (a.WAKTU_PULANG || "").toString().substring(11, 16) || "-"
+              };
+            }
+          }
+        }
+      });
+
+      renderStreakWithActualData(targetNik, wilayah, localLogs);
     }
 
     function renderStreakWithActualData(nik, wilayah, actualLogs) {
