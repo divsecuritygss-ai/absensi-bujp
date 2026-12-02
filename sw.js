@@ -1,6 +1,5 @@
-const CACHE_NAME = 'bujp-pwa-v2.0'; // Versi dinaikkan agar HP personil otomatis memuat UI/UX baru
+const CACHE_NAME = 'bujp-pwa-v2.1'; // Versi dinaikkan agar HP personil otomatis memuat perbaikan baru
 
-// Daftar aset inti yang wajib disimpan saat instalasi pertama
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
@@ -16,11 +15,18 @@ const ASSETS_TO_CACHE = [
   'https://cdn.jsdelivr.net/npm/chart.js'
 ];
 
-// 1. Install Event (Pre-cache aset inti)
+const STATIC_CDN_HOSTS = [
+  'cdn.jsdelivr.net',
+  'cdnjs.cloudflare.com'
+];
+
+// 1. Install Event (Non-atomic pre-cache agar 1 CDN lambat tidak menggagalkan seluruh SW)
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE);
+      return Promise.allSettled(
+        ASSETS_TO_CACHE.map((url) => cache.add(url).catch(() => null))
+      );
     })
   );
   self.skipWaiting();
@@ -33,7 +39,6 @@ self.addEventListener('activate', (event) => {
       return Promise.all(
         cacheNames.map((cache) => {
           if (cache !== CACHE_NAME) {
-            console.log('[ServiceWorker] Menghapus cache versi lama:', cache);
             return caches.delete(cache);
           }
         })
@@ -43,40 +48,66 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// 3. Fetch Event (Smart Network-First Strategy)
+// 3. Fetch Event: Cache-First untuk CDN statis, Network-First (timeout 5 detik) untuk App Shell
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
 
-  // Abaikan request selain GET
-  if (req.method !== 'GET') return;
+  if (req.method !== 'GET' || !req.url.startsWith('http')) return;
 
-  // JANGAN cache tile gambar peta OpenStreetMap & API Google Script (Hemat memori HP & Jamin Data Realtime)
-  if (url.hostname.includes('tile.openstreetmap.org') || 
+  // Jangan cache tile peta OpenStreetMap & API Google Apps Script
+  if (url.hostname.includes('tile.openstreetmap.org') ||
       url.hostname.includes('script.google.com') ||
       url.hostname.includes('script.googleusercontent.com')) {
-    return; // Langsung ambil lewat jaringan tanpa cache
+    return;
   }
 
-  // Abaikan skema selain http / https (misal chrome-extension://)
-  if (!req.url.startsWith('http')) return;
+  // A. Strategi CACHE-FIRST untuk library CDN berversi tetap (instan di jaringan lapangan)
+  if (STATIC_CDN_HOSTS.some((host) => url.hostname.includes(host))) {
+    event.respondWith(
+      caches.match(req).then((cachedRes) => {
+        if (cachedRes) return cachedRes;
+        return fetch(req).then((networkRes) => {
+          if (networkRes && networkRes.status === 200) {
+            const clone = networkRes.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+          }
+          return networkRes;
+        });
+      })
+    );
+    return;
+  }
 
-  // Strategi Network-First dengan Cache Fallback
+  // B. Strategi NETWORK-FIRST dengan Timeout 5 detik untuk index.html & manifest.json
   event.respondWith(
-    fetch(req)
-      .then((networkResponse) => {
-        // Hanya simpan respon yang valid (status 200) ke cache
-        if (networkResponse && networkResponse.status === 200) {
-          const responseToCache = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(req, responseToCache);
-          });
-        }
-        return networkResponse;
-      })
-      .catch(() => {
-        // Jika offline / koneksi putus, buka dari cache lokal
-        return caches.match(req);
-      })
+    new Promise((resolve) => {
+      let settled = false;
+      const fallbackToCache = () => {
+        if (settled) return;
+        settled = true;
+        caches.match(req).then((cached) => {
+          resolve(cached || new Response('Offline - gagal memuat halaman.', { status: 503 }));
+        });
+      };
+
+      const timeoutId = setTimeout(fallbackToCache, 5000);
+
+      fetch(req)
+        .then((networkRes) => {
+          clearTimeout(timeoutId);
+          if (settled) return;
+          settled = true;
+          if (networkRes && networkRes.status === 200) {
+            const clone = networkRes.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+          }
+          resolve(networkRes);
+        })
+        .catch(() => {
+          clearTimeout(timeoutId);
+          fallbackToCache();
+        });
+    })
   );
 });
