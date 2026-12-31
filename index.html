@@ -1824,7 +1824,342 @@
         font-size: 0.78rem;
       }
     }
+
+    /* =========================================================
+       TACTICAL COMMAND BENTO 2027 (OPSI A) — DYNAMIC ATMOSPHERE
+       ========================================================= */
+    :root {
+      --shift-hero-bg: linear-gradient(125deg, #064e3b 0%, #065f46 52%, #0f172a 100%);
+      --shift-accent: #10b981;
+      --shift-accent-soft: rgba(16, 185, 129, 0.14);
+      --shift-border: rgba(16, 185, 129, 0.35);
+    }
+    [data-shift-theme="pagi"] {
+      --shift-hero-bg: linear-gradient(125deg, #064e3b 0%, #047857 50%, #0f172a 100%);
+      --shift-accent: #10b981;
+      --shift-accent-soft: rgba(16, 185, 129, 0.14);
+      --shift-border: rgba(16, 185, 129, 0.35);
+    }
+    [data-shift-theme="siang"] {
+      --shift-hero-bg: linear-gradient(125deg, #064e3b 0%, #92400e 58%, #1e293b 100%);
+      --shift-accent: #f59e0b;
+      --shift-accent-soft: rgba(245, 158, 11, 0.16);
+      --shift-border: rgba(245, 158, 11, 0.4);
+    }
+    [data-shift-theme="malam"] {
+      --shift-hero-bg: linear-gradient(125deg, #0f172a 0%, #1e3a8a 55%, #020617 100%);
+      --shift-accent: #38bdf8;
+      --shift-accent-soft: rgba(56, 189, 248, 0.16);
+      --shift-border: rgba(56, 189, 248, 0.4);
+    }
+
+    /* Compact Command Strip (Menggantikan Hero Berat agar Aksi Utama Langsung Terlihat) */
+    .hero-banner.hero-bento-2027 {
+      background: var(--shift-hero-bg) !important;
+      padding: 1.35rem 1.5rem 1.6rem 1.5rem !important;
+      border-radius: 0 0 24px 24px !important;
+      margin-bottom: 20px !important;
+      text-align: left !important;
+      border-bottom: 2px solid var(--shift-border);
+      transition: background 0.6s ease, border-color 0.6s ease;
+    }
+    .hero-bento-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .hero-bento-2027 .hero-title {
+      font-size: 1.38rem;
+      margin-bottom: 0.25rem;
+    }
+    .hero-bento-2027 .hero-subtitle {
+      font-size: 0.82rem;
+    }
+    .hero-shift-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.42);
+      border: 1px solid var(--shift-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 8px 14px;
+      border-radius: 14px;
+      color: #f8fafc;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .hero-shift-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--shift-accent);
+      box-shadow: 0 0 0 4px var(--shift-accent-soft);
+    }
+
+    /* Bento Workspace View Switcher */
+    .bento-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 8px 10px;
+      box-shadow: var(--card-shadow);
+    }
+    .bento-tabs-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .bento-tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .bento-tab-btn:hover {
+      background: rgba(15, 23, 42, 0.05);
+      color: var(--text-main);
+    }
+    .bento-tab-btn.active {
+      background: var(--shift-accent-soft);
+      color: var(--primary);
+      border-color: var(--shift-border);
+    }
+    [data-theme="dark"] .bento-nav-bar {
+      background: var(--surface);
+      border-color: var(--border-subtle);
+    }
+    [data-theme="dark"] .bento-tab-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #f8fafc;
+    }
+    [data-theme="dark"] .bento-tab-btn.active {
+      color: var(--shift-accent);
+    }
+
+    /* Bento Card Polish */
+    .glass-panel-tactical {
+      border-top: 3px solid var(--shift-accent) !important;
+    }
+    .bento-section-hidden {
+      display: none !important;
+    }
+
+    /* Footer Standar Aplikasi (Light & Dark Ready) */
+    .app-enterprise-footer {
+      text-align: center;
+      padding: 16px 20px 24px 20px;
+      margin-top: 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-subtle);
+      letter-spacing: 0.3px;
+    }
+
+    /* Aksesibilitas WCAG 2.2: Focus Visible & Reduced Motion */
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--shift-accent);
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .animate__animated,
+      .blinking-marker,
+      .blinking-marker-yellow,
+      .blinking-marker-red,
+      .pulse-dot-red,
+      .text-unpaid-info.berkedip,
+      .map-ticker {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+    @media (max-width: 768px) {
+      .hero-bento-2027 {
+        padding: 1rem 1rem 1.25rem 1rem !important;
+      }
+      .hero-bento-2027 .hero-title {
+        font-size: 1.12rem;
+      }
+      .bento-nav-bar {
+        padding: 6px;
+        border-radius: 14px;
+      }
+      .bento-tabs-group {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .bento-tab-btn {
+        justify-content: center;
+        padding: 8px 6px;
+        font-size: 0.72rem;
+      }
+    }
+
+    /* =========================================================
+       MODAL MATRIKS SLOT LAPORAN PER JAM (HOURLY REPORT BOARD)
+       ========================================================= */
+    .slot-jam-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 768px) {
+      .slot-jam-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .slot-jam-card {
+      border-radius: 14px;
+      padding: 12px 10px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--surface);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 102px;
+      width: 100%;
+      transition: all 0.2s ease;
+    }
+    .slot-jam-time {
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .slot-jam-status {
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .slot-jam-meta {
+      font-size: 0.66rem;
+      font-weight: 600;
+    }
+
+    /* 1. JAM AKTIF (BISA DIKLIK) */
+    .slot-jam-card.slot-active {
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      border-color: #10b981;
+      color: #064e3b;
+      cursor: pointer;
+      box-shadow: 0 8px 20px -4px rgba(16, 185, 129, 0.35);
+    }
+    .slot-jam-card.slot-active:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -4px rgba(16, 185, 129, 0.5);
+    }
+    .slot-active .slot-jam-status {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    /* 2. SUDAH LAPOR (HIJAU TERKUNCI) */
+    .slot-jam-card.slot-done {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #166534;
+      cursor: not-allowed;
+      opacity: 0.92;
+    }
+    .slot-done .slot-jam-status {
+      background: rgba(22, 163, 74, 0.16);
+      color: #15803d;
+    }
+
+    /* 3. TERLEWAT / TIDAK LAPOR (MERAH PUDAR TERKUNCI) */
+    .slot-jam-card.slot-missed {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+      cursor: not-allowed;
+      opacity: 0.72;
+    }
+    .slot-missed .slot-jam-status {
+      background: rgba(220, 38, 38, 0.15);
+      color: #b91c1c;
+    }
+
+    /* 4. BELUM WAKTUNYA (ABU-ABU TERKUNCI) */
+    .slot-jam-card.slot-upcoming {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+      color: #64748b;
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+    .slot-upcoming .slot-jam-status {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    /* DARK THEME PARITY UNTUK SLOT LAPORAN PER JAM */
+    [data-theme="dark"] .slot-jam-card.slot-active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22) 0%, rgba(6, 78, 59, 0.55) 100%);
+      border-color: #34d399;
+      color: #ecfdf5;
+    }
+    [data-theme="dark"] .slot-jam-card.slot-done {
+      background: rgba(22, 163, 74, 0.14);
+      border-color: rgba(74, 222, 128, 0.35);
+      color: #86efac;
+    }
+    [data-theme="dark"] .slot-done .slot-jam-status {
+      background: rgba(74, 222, 128, 0.2);
+      color: #bbf7d0;
+    }
+    [data-theme="dark"] .slot-jam-card.slot-missed {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(248, 113, 113, 0.32);
+      color: #fca5a5;
+    }
+    [data-theme="dark"] .slot-missed .slot-jam-status {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fecaca;
+    }
+    [data-theme="dark"] .slot-jam-card.slot-upcoming {
+      background: #0b1120;
+      border-color: #1e293b;
+      color: #64748b;
+    }
+    [data-theme="dark"] .slot-upcoming .slot-jam-status {
+      background: #1e293b;
+      color: #94a3b8;
+    }
   </style>
+
+
   </head>
 <body>
   <div id="loadingOverlay" class="loading-overlay active">
@@ -1844,8 +2179,9 @@
                 <div class="me-2" style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 8px;">
                     <img src="https://lh3.googleusercontent.com/d/1VshxTxYbt6qgGmeLCLGEedA1jktW9MDD" alt="Logo" style="width: 100%; height: 100%; object-fit: cover;">
                 </div>
-                ABSENSI BUJP V 6.26
+                ABSENSI BUJP V 7.27
             </span>
+
       <div class="ms-auto d-flex align-items-center gap-2">
         <!-- ICON TOGGLE TEMA DARK / LIGHT -->
         <button type="button" id="btnThemeToggle" class="btn-theme-toggle" onclick="toggleTheme()" title="Ubah Tema Tampilan">
@@ -1870,15 +2206,42 @@
 
   <main id="mainContainer">
     <div id="view-home" class="view-content">
-      <div class="hero-banner">
-        <div class="hero-badge-pill animate__animated animate__fadeInDown">
-          <i class="fas fa-satellite-dish me-1"></i> Live Monitoring BUJP &bull; <span id="heroBulanTahun"></span>
+      <div class="hero-banner hero-bento-2027">
+        <div class="hero-bento-inner">
+          <div>
+            <div class="hero-badge-pill animate__animated animate__fadeInDown mb-2">
+              <i class="fas fa-satellite-dish me-1"></i> Live Monitoring BUJP &bull; <span id="heroBulanTahun"></span>
+            </div>
+            <h1 class="hero-title animate__animated animate__fadeInDown">Monitoring Absensi Terintegrasi &amp; Laporan Pos</h1>
+            <p class="hero-subtitle animate__animated animate__fadeInUp">Pengawasan Real-Time Presensi Shift, Kesiapan Personil, dan Deteksi Dini Seluruh Wilayah Kerja</p>
+          </div>
+          <div class="hero-shift-chip" aria-live="polite">
+            <span class="hero-shift-dot"></span>
+            <span id="heroShiftBadgeText">SHIFT OPERASIONAL AKTIF</span>
+          </div>
         </div>
-        <h1 class="hero-title animate__animated animate__fadeInDown">Monitoring Absensi Terintegrasi &amp; Laporan Pos</h1>
-        <p class="hero-subtitle animate__animated animate__fadeInUp">Pengawasan Real-Time Presensi Shift, Kesiapan Personil, dan Deteksi Dini Seluruh Wilayah Kerja</p>
       </div>
 
       <div class="dashboard-container">
+        <!-- BENTO WORKSPACE SWITCHER 2027 (3 WORKSPACE EKSKLUSIF - ZERO REDUNDANCY) -->
+        <div id="bentoWorkspaceNav" class="bento-nav-bar mb-3" role="tablist" aria-label="Navigasi Workspace Dashboard">
+          <div class="bento-tabs-group">
+            <button type="button" class="bento-tab-btn active" role="tab" aria-selected="true" data-bento-tab="presensi" onclick="switchBentoTab('presensi', this)">
+              <i class="fas fa-fingerprint"></i><span>Presensi &amp; Shift</span>
+            </button>
+            <button type="button" class="bento-tab-btn" role="tab" aria-selected="false" data-bento-tab="peta" onclick="switchBentoTab('peta', this)">
+              <i class="fas fa-map-marked-alt"></i><span>Peta &amp; Radar Live</span>
+            </button>
+            <button type="button" class="bento-tab-btn" role="tab" aria-selected="false" data-bento-tab="analitik" onclick="switchBentoTab('analitik', this)">
+              <i class="fas fa-chart-pie"></i><span>Analitik &amp; Laporan Pos</span>
+            </button>
+          </div>
+          <small class="text-muted fw-semibold d-none d-lg-inline px-2" id="bentoActiveHint" style="font-size: 0.72rem;">
+            <i class="fas fa-shield-alt me-1"></i>Operasional Presensi &amp; Shift
+          </small>
+        </div>
+
+
         
         <!-- =========================================================
              TACTICAL SEC-OPS COMMAND CONSOLE (SEJAJAR RATA KIRI-KANAN)
@@ -2309,8 +2672,9 @@
                 </div>
                 <div class="col-6 col-md-3">
                   <label class="small fw-bold text-muted mb-1 text-uppercase" style="font-size: 0.72rem;">Tahun</label>
-                  <input type="number" id="rosterYear" class="form-control fw-bold" value="2026">
+                  <input type="number" id="rosterYear" class="form-control fw-bold" value="2027">
                 </div>
+
                 <div class="col-md-6 d-flex align-items-end">
                   <button type="submit" class="btn btn-success w-100 py-2 fw-bold rounded-pill shadow-sm">
                     <i class="fas fa-search me-1"></i> BUKA ROSTER SAYA
@@ -2423,8 +2787,9 @@
               </div>
               <div class="col-md-2">
                 <label class="small fw-bold text-muted text-uppercase mb-1">Tahun</label>
-                <input type="number" id="selYear" class="form-control border-0 bg-light py-2 fw-bold" value="2026" onchange="renderJadwalTable()">
+                <input type="number" id="selYear" class="form-control border-0 bg-light py-2 fw-bold" value="2027" onchange="renderJadwalTable()">
               </div>
+
               <div class="col-md-7 text-md-end">
                 <button class="btn btn-outline-info fw-bold rounded-3 me-2" onclick="fetchData()">
                   <i class="fas fa-sync-alt me-2"></i>REFRESH
@@ -2684,6 +3049,11 @@
   </div>
   </main>
 
+  <footer class="app-enterprise-footer" role="contentinfo">
+    Created by Blinengah | 2026
+  </footer>
+
+
   <div class="modal fade" id="modalAbsenForm" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 shadow-lg">
@@ -2762,8 +3132,47 @@
     </div>
   </div>
 
+<!-- MODAL MATRIKS SLOT LAPORAN PER JAM (KLIK LAPOR INSIDEN) -->
+<div class="modal fade" id="modalSlotLaporanJam" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-primary text-white">
+        <div>
+          <h5 class="modal-title fw-bold m-0"><i class="fas fa-th-large me-2"></i>JADWAL SLOT LAPORAN PER JAM</h5>
+          <small class="opacity-75" id="slotModalSubInfo" style="font-size: 0.74rem;">Pilih kotak jam aktif untuk membuat laporan situasi pos</small>
+        </div>
+        <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body p-3 p-md-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-2 border-bottom">
+          <div>
+            <span class="fw-bold text-dark d-block" id="slotPersonilNama">-</span>
+            <small class="text-muted fw-semibold" id="slotPersonilMeta">-</small>
+          </div>
+          <div class="d-flex gap-2 flex-wrap" style="font-size: 0.7rem;">
+            <span class="badge bg-success bg-opacity-10 text-success border border-success"><i class="fas fa-check-circle me-1"></i>Sudah: <b id="slotCountDone">0</b></span>
+            <span class="badge bg-danger bg-opacity-10 text-danger border border-danger"><i class="fas fa-times-circle me-1"></i>Terlewat: <b id="slotCountMissed">0</b></span>
+          </div>
+        </div>
+
+        <div id="slotJamGridContainer" class="slot-jam-grid mb-3"></div>
+
+        <div class="p-2 px-3 rounded-3 bg-light border d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <small class="text-muted fw-semibold" style="font-size: 0.72rem;">
+            <i class="fas fa-info-circle text-primary me-1"></i> Hanya kotak <b>Jam Aktif</b> yang dapat diklik. Jam terlewat otomatis terkunci.
+          </small>
+          <button type="button" class="btn btn-danger btn-sm fw-bold rounded-pill px-3 shadow-sm" onclick="openEmergencyFromSlotModal()">
+            <i class="fas fa-bolt me-1"></i> LAPOR EMERGENCY
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL LAPORAN HARIAN BUJP -->
 <div class="modal fade" id="modalLaporanHarian" tabindex="-1">
+
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 shadow-lg">
       <div class="modal-header bg-info text-white">
@@ -4413,12 +4822,18 @@ function renderLaporanBujpSummary() {
             const gradientPulang = ctx.createLinearGradient(0, 0, 0, 400);
             gradientPulang.addColorStop(0, '#a78bfa'); gradientPulang.addColorStop(1, '#4f46e5');
 
+            const isDarkTheme = document.documentElement.getAttribute('data-theme') === 'dark';
+            const chartGridColor = isDarkTheme ? 'rgba(148, 163, 184, 0.14)' : 'rgba(0, 0, 0, 0.04)';
+            const chartTickColor = isDarkTheme ? '#cbd5e1' : '#475569';
+            const targetBarBg = isDarkTheme ? 'rgba(148, 163, 184, 0.25)' : 'rgba(226, 232, 240, 0.8)';
+            const doughnutEmptyBg = isDarkTheme ? '#1e293b' : '#f1f5f9';
+
             window.mainChart = new Chart(ctx, {
                 type: 'bar',
                 data: {
                     labels: labels,
                     datasets: [
-                        { label: 'Target', data: targetData, backgroundColor: 'rgba(226, 232, 240, 0.8)', borderColor: 'rgba(148, 163, 184, 0.5)', borderWidth: 1, borderDash: [5, 5], borderRadius: 6 },
+                        { label: 'Target', data: targetData, backgroundColor: targetBarBg, borderColor: 'rgba(148, 163, 184, 0.5)', borderWidth: 1, borderDash: [5, 5], borderRadius: 6 },
                         { label: 'Masuk', data: actualData, backgroundColor: [gradientMasukPagi, gradientMasukSiang, gradientMasukMalam], borderRadius: 6, borderSkipped: false },
                         { label: 'Pulang', data: pulangData, backgroundColor: gradientPulang, borderRadius: 6, borderSkipped: false }
                     ]
@@ -4428,11 +4843,11 @@ function renderLaporanBujpSummary() {
                     maintainAspectRatio: false, 
                     plugins: { 
                         legend: { display: false },
-                        tooltip: { backgroundColor: 'rgba(15, 23, 42, 0.9)', titleFont: { family: 'Inter', size: 13 }, bodyFont: { family: 'Inter', size: 14, weight: 'bold' }, padding: 12, cornerRadius: 8 }
+                        tooltip: { backgroundColor: 'rgba(15, 23, 42, 0.92)', titleFont: { family: 'Inter', size: 13 }, bodyFont: { family: 'Inter', size: 14, weight: 'bold' }, padding: 12, cornerRadius: 8 }
                     }, 
                     scales: { 
-                        y: { beginAtZero: true, grid: { color: 'rgba(0, 0, 0, 0.04)' }, border: { dash: [4, 4] } }, 
-                        x: { grid: { display: false } } 
+                        y: { beginAtZero: true, ticks: { color: chartTickColor }, grid: { color: chartGridColor }, border: { dash: [4, 4] } }, 
+                        x: { ticks: { color: chartTickColor, font: { weight: 'bold' } }, grid: { display: false } } 
                     } 
                 }
             });
@@ -4448,11 +4863,12 @@ function renderLaporanBujpSummary() {
                     type: 'doughnut',
                     data: {
                         labels: ['Hadir', 'Belum'],
-                        datasets: [{ data: [aValPie, Math.max(0, tValPie - aValPie)], backgroundColor: [activeColor, '#f1f5f9'], borderWidth: 0 }]
+                        datasets: [{ data: [aValPie, Math.max(0, tValPie - aValPie)], backgroundColor: [activeColor, doughnutEmptyBg], borderWidth: 0 }]
                     },
                     options: { responsive: true, maintainAspectRatio: false, cutout: '75%', plugins: { legend: { display: false } } }
                 });
             }
+
 
             const piePercentEl = document.getElementById('piePercent');
             if (piePercentEl) {
@@ -6671,11 +7087,16 @@ function updateLiveTicker() {
         
         if (shiftBase === 'MALAM' && hr < 12) tglTarget.setDate(tglTarget.getDate() - 1);
         var tglIdx = tglTarget.getDate();
+        var targetBulanTicker = tglTarget.getMonth() + 1;
+        var targetTahunTicker = tglTarget.getFullYear();
 
-        // LOGIKA BARU: Ticker menggunakan isMatchShift yang sudah pintar!
+        // LOGIKA BARU: Ticker menggunakan isMatchShift + filter Bulan & Tahun (Aman Transisi 2026->2027)
         for (var j = 0; j < jadwal.length; j++) {
-          if ((jadwal[j].Wilayah || "").toUpperCase().trim() === wil) {
+          if ((jadwal[j].Wilayah || "").toUpperCase().trim() === wil &&
+              parseInt(jadwal[j].Bulan, 10) === targetBulanTicker &&
+              parseInt(jadwal[j].Tahun, 10) === targetTahunTicker) {
               var shiftJadwal = (jadwal[j]['D' + tglIdx] || "").toString().toUpperCase().trim();
+
               if (typeof isMatchShift === 'function' && isMatchShift(shiftJadwal, shiftBase, wil)) {
                 var nikStr = (jadwal[j].NIK || "").toString();
                 if(!uniqueNiks.has(nikStr)) {
@@ -6883,11 +7304,11 @@ function initInfiniteRolling() {
 
     wrapper.style.transform = "translateY(0px)";
 
-    // 🛑 REM OTOMATIS: Cek apakah daftar pendek (tinggi konten lebih kecil dari kotak layar)
-    // Jika datanya sedikit, hentikan proses duplikasi agar tidak terlihat double
-    if (wrapper.scrollHeight <= container.clientHeight) {
+    // 🛑 REM OTOMATIS: Lewati jika tab sedang tersembunyi (tinggi 0) atau daftar pendek
+    if (container.clientHeight === 0 || wrapper.scrollHeight === 0 || wrapper.scrollHeight <= container.clientHeight) {
         return; 
     }
+
 
     // Duplikasi konten untuk efek seamless (hanya jika belum ada)
     if (!wrapper.getAttribute('data-cloned')) {
@@ -7704,7 +8125,7 @@ function displayRosterDetails(data) {
         }
     }
 
-    // 1. Gembok Akses Pintas Tombol Lapor Insiden
+    // 1. Gembok Akses Pintas Tombol Lapor Insiden -> Buka Modal Matriks Slot Per Jam
     function triggerLaporanSecure() {
   if (!curAbsen || !curAbsen.NIK) {
     return Swal.fire({
@@ -7719,15 +8140,145 @@ function displayRosterDetails(data) {
   if (curAbsen.Shift === 'OFF') {
     return Swal.fire({
       title: "Akses Ditolak",
-      html: `Personil <b>${curAbsen.Nama}</b> sedang <b>LIBUR (OFF)</b>.<br><br>Laporan pos dan patroli hanya dapat dibuat oleh personil yang memiliki jadwal dinas aktif.`,
+      html: `Personil <b>${escapeHtmlSafe(curAbsen.Nama)}</b> sedang <b>LIBUR (OFF)</b>.<br><br>Laporan pos dan patroli hanya dapat dibuat oleh personil yang memiliki jadwal dinas aktif.`,
       icon: "error",
       confirmButtonColor: "#d33"
     });
   }
 
-  // Jika terjadwal dinas, personil tetap dizinkan membuat laporan pos
-  openLaporanForm();
+  openModalSlotLaporanJam();
 }
+
+function openModalSlotLaporanJam() {
+  const modalEl = document.getElementById('modalSlotLaporanJam');
+  const gridEl = document.getElementById('slotJamGridContainer');
+  if (!modalEl || !gridEl || !curAbsen) return;
+
+  const now = new Date();
+  const curH = now.getHours();
+  const targetNik = (curAbsen.NIK || "").toString().trim();
+  const conf = typeof getActualConfig === 'function'
+    ? getActualConfig(curAbsen.Wilayah, curAbsen.Shift)
+    : { start: 6, p_start: 18 };
+
+  const startHour = Math.floor(conf && conf.start !== undefined ? conf.start : 6);
+  const endHour = Math.ceil(conf && conf.p_start !== undefined ? conf.p_start : 18);
+
+  // Tentukan waktu mulai shift (mendukung shift malam lintas hari)
+  let shiftStartDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), startHour, 0, 0, 0);
+  let totalHours = 12;
+
+  if (startHour > endHour) {
+    if (curH < 12) {
+      shiftStartDate.setDate(shiftStartDate.getDate() - 1);
+    }
+    totalHours = (24 - startHour) + endHour;
+  } else {
+    totalHours = Math.max(1, endHour - startHour);
+  }
+
+  const shiftEndDate = new Date(shiftStartDate.getTime() + totalHours * 3600000);
+
+  // Ambil seluruh laporan milik personil ini dalam rentang shift aktif
+  const myReports = (masterData.laporanHarian || []).filter(function(l) {
+    if ((l.NIK || "").toString().trim() !== targetNik) return false;
+    const rDate = parseLocalTimestamp(l.WAKTU_INPUT || l.TANGGAL);
+    if (!rDate) return false;
+    return rDate.getTime() >= (shiftStartDate.getTime() - 1800000) && rDate.getTime() <= (shiftEndDate.getTime() + 1800000);
+  });
+
+  // Isi header info personil
+  const elNama = document.getElementById('slotPersonilNama');
+  const elMeta = document.getElementById('slotPersonilMeta');
+  if (elNama) elNama.innerText = curAbsen.Nama || "-";
+  if (elMeta) elMeta.innerText = `Shift ${curAbsen.Shift || "-"} • ${curAbsen.BUJP || "-"} • ${curAbsen.Wilayah || "-"}`;
+
+  let doneCount = 0;
+  let missedCount = 0;
+  let cardsHtml = "";
+
+  for (let i = 0; i < totalHours; i++) {
+    const slotStart = new Date(shiftStartDate.getTime() + i * 3600000);
+    const slotEnd = new Date(slotStart.getTime() + 3600000);
+
+    const labelStart = String(slotStart.getHours()).padStart(2, '0') + ":00";
+    const labelEnd = String(slotEnd.getHours()).padStart(2, '0') + ":00";
+
+    // Cari laporan yang masuk pada rentang jam ini
+    const matchedReport = myReports.find(function(l) {
+      const rDate = parseLocalTimestamp(l.WAKTU_INPUT || l.TANGGAL);
+      return rDate && rDate.getTime() >= slotStart.getTime() && rDate.getTime() < slotEnd.getTime();
+    });
+
+    if (matchedReport) {
+      doneCount++;
+      const rDate = parseLocalTimestamp(matchedReport.WAKTU_INPUT || matchedReport.TANGGAL);
+      const jamLapor = rDate
+        ? String(rDate.getHours()).padStart(2, '0') + ":" + String(rDate.getMinutes()).padStart(2, '0') + " WIB"
+        : "Tercatat";
+
+      cardsHtml += `
+        <button type="button" class="slot-jam-card slot-done" disabled aria-label="Jam ${labelStart} sampai ${labelEnd} sudah dilaporkan">
+          <div class="slot-jam-time">${labelStart} - ${labelEnd}</div>
+          <span class="slot-jam-status"><i class="fas fa-check-circle"></i> Sudah Lapor</span>
+          <div class="slot-jam-meta">Pukul ${jamLapor}</div>
+        </button>`;
+    } else if (now.getTime() >= slotStart.getTime() && now.getTime() < slotEnd.getTime()) {
+      cardsHtml += `
+        <button type="button" class="slot-jam-card slot-active" onclick="selectActiveReportSlot('${labelStart} - ${labelEnd}')" aria-label="Buat laporan untuk jam aktif ${labelStart} sampai ${labelEnd}">
+          <div class="slot-jam-time">${labelStart} - ${labelEnd}</div>
+          <span class="slot-jam-status"><i class="fas fa-pen"></i> Klik Lapor</span>
+          <div class="slot-jam-meta">Jam Aktif Sekarang</div>
+        </button>`;
+    } else if (now.getTime() >= slotEnd.getTime()) {
+      missedCount++;
+      cardsHtml += `
+        <button type="button" class="slot-jam-card slot-missed" disabled aria-label="Jam ${labelStart} sampai ${labelEnd} terlewat dan terkunci">
+          <div class="slot-jam-time">${labelStart} - ${labelEnd}</div>
+          <span class="slot-jam-status"><i class="fas fa-lock"></i> Terlewat</span>
+          <div class="slot-jam-meta">Tidak Dapat Diisi</div>
+        </button>`;
+    } else {
+      cardsHtml += `
+        <button type="button" class="slot-jam-card slot-upcoming" disabled aria-label="Jam ${labelStart} sampai ${labelEnd} belum aktif">
+          <div class="slot-jam-time">${labelStart} - ${labelEnd}</div>
+          <span class="slot-jam-status"><i class="fas fa-clock"></i> Belum Aktif</span>
+          <div class="slot-jam-meta">Menunggu Jam</div>
+        </button>`;
+    }
+  }
+
+  gridEl.innerHTML = cardsHtml;
+  const elDone = document.getElementById('slotCountDone');
+  const elMissed = document.getElementById('slotCountMissed');
+  if (elDone) elDone.innerText = doneCount;
+  if (elMissed) elMissed.innerText = missedCount;
+
+  bootstrap.Modal.getOrCreateInstance(modalEl).show();
+}
+
+function selectActiveReportSlot(slotLabel) {
+  const modalEl = document.getElementById('modalSlotLaporanJam');
+  if (modalEl) {
+    const inst = bootstrap.Modal.getInstance(modalEl);
+    if (inst) inst.hide();
+  }
+  setTimeout(function() {
+    openLaporanForm(false);
+  }, 200);
+}
+
+function openEmergencyFromSlotModal() {
+  const modalEl = document.getElementById('modalSlotLaporanJam');
+  if (modalEl) {
+    const inst = bootstrap.Modal.getInstance(modalEl);
+    if (inst) inst.hide();
+  }
+  setTimeout(function() {
+    openLaporanForm(true);
+  }, 200);
+}
+
 
     // Mesin Penghitung Ranking Kedisiplinan & Audit Presensi Berjalan
     function updateModernStreakGamification(nik, wilayah) {
@@ -8097,10 +8648,124 @@ function displayRosterDetails(data) {
                         endLoading();
                         Swal.fire("Koneksi Gagal", err.toString(), "error");
                     })
-                    .deleteUserAccount(username, currentUser.sessionToken);
+                                        .deleteUserAccount(username, currentUser.sessionToken);
             }
         });
     }
+
+    // =========================================================
+    // TACTICAL COMMAND BENTO 2027: ATMOSPHERE, TABS & AUTO-2027
+    // =========================================================
+    let _lastActiveYearMonth = (new Date().getFullYear()) + "-" + (new Date().getMonth() + 1);
+
+    function applyShiftAtmosphere2027() {
+        const now = new Date();
+        const h = now.getHours();
+        let shiftTheme = 'malam';
+        let shiftText = 'SHIFT MALAM AKTIF • MODE PENGAWASAN';
+
+        if (h >= 6 && h < 14) {
+            shiftTheme = 'pagi';
+            shiftText = 'SHIFT PAGI AKTIF • OPERASIONAL';
+        } else if (h >= 14 && h < 18) {
+            shiftTheme = 'siang';
+            shiftText = 'SHIFT SIANG AKTIF • TRANSISI';
+        }
+
+        document.documentElement.setAttribute('data-shift-theme', shiftTheme);
+        const badgeEl = document.getElementById('heroShiftBadgeText');
+        if (badgeEl) badgeEl.innerText = shiftText;
+
+        // Deteksi otomatis pergantian bulan / tahun (misal 31 Des 2026 23:59 -> 1 Jan 2027 00:00)
+        const curYm = now.getFullYear() + "-" + (now.getMonth() + 1);
+        if (curYm !== _lastActiveYearMonth) {
+            _lastActiveYearMonth = curYm;
+            if (typeof updateHeroBulanTahun === 'function') updateHeroBulanTahun();
+            const elMonth = document.getElementById('selMonth');
+            const elYear = document.getElementById('selYear');
+            const elRosterYear = document.getElementById('rosterYear');
+            if (elMonth) elMonth.value = now.getMonth() + 1;
+            if (elYear) elYear.value = now.getFullYear();
+            if (elRosterYear) elRosterYear.value = now.getFullYear();
+            if (typeof fetchData === 'function') fetchData(true);
+        }
+    }
+
+    function switchBentoTab(tabName, btnEl) {
+        const sections = document.querySelectorAll('#view-home .dashboard-container > :not(#bentoWorkspaceNav)');
+        if (!sections || sections.length < 5) return;
+
+        // 3 Workspace Eksklusif (Zero Redundancy):
+        // 0: Konsol Presensi | 1: Matrix 3 Shift | 2: Peta & Radar | 3: Chart & Jam | 4: Rekap Laporan Pos
+        const mapVisibility = {
+            presensi: [0, 1],
+            peta: [2],
+            analitik: [3, 4]
+        };
+        const tabHints = {
+            presensi: '<i class="fas fa-shield-alt me-1"></i>Operasional Presensi &amp; Shift',
+            peta: '<i class="fas fa-satellite-dish me-1"></i>Pemantauan Geografis &amp; Radar Live',
+            analitik: '<i class="fas fa-chart-line me-1"></i>Evaluasi Grafik &amp; Laporan Pos'
+        };
+
+        const validTab = mapVisibility[tabName] ? tabName : 'presensi';
+        const visibleIdx = mapVisibility[validTab];
+
+        sections.forEach((sec, idx) => {
+            if (visibleIdx.includes(idx)) {
+                sec.classList.remove('bento-section-hidden');
+            } else {
+                sec.classList.add('bento-section-hidden');
+            }
+        });
+
+        document.querySelectorAll('.bento-tab-btn').forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+        });
+        const activeBtn = btnEl || document.querySelector('.bento-tab-btn[data-bento-tab="' + validTab + '"]');
+        if (activeBtn) {
+            activeBtn.classList.add('active');
+            activeBtn.setAttribute('aria-selected', 'true');
+        }
+
+        const hintEl = document.getElementById('bentoActiveHint');
+        if (hintEl && tabHints[validTab]) hintEl.innerHTML = tabHints[validTab];
+
+        try { localStorage.setItem('bujp_bento_tab', validTab); } catch (e) {}
+
+        // Hentikan animasi Radar saat tab Peta sedang tidak tampil agar tidak macet di latar belakang
+        if (validTab !== 'peta' && typeof tickerInterval !== 'undefined' && tickerInterval) {
+            cancelAnimationFrame(tickerInterval);
+            tickerInterval = null;
+        }
+
+        // Kalibrasi ulang peta Leaflet & hidupkan ulang mesin Radar Live saat tab Peta dibuka
+        if (validTab === 'peta') {
+            setTimeout(() => {
+                if (typeof map !== 'undefined' && map) {
+                    try { map.invalidateSize(true); } catch (e) {}
+                }
+                if (typeof isTickerPaused !== 'undefined') isTickerPaused = false;
+                if (typeof initInfiniteRolling === 'function') {
+                    initInfiniteRolling();
+                }
+            }, 150);
+        }
+        if (validTab === 'analitik' && typeof renderChart === 'function') {
+            setTimeout(renderChart, 120);
+        }
+
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        applyShiftAtmosphere2027();
+        setInterval(applyShiftAtmosphere2027, 60000);
+
+        const savedTab = localStorage.getItem('bujp_bento_tab');
+        switchBentoTab(savedTab && savedTab !== 'all' ? savedTab : 'presensi');
+    });
+
 </script>
 </body>
 </html>
